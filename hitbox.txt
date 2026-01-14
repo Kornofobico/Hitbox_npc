@@ -1,0 +1,406 @@
+--//primeira versão deu erro na linha 48 por 
+--//Unable to assign property TextXAlignment. Enumitem, number, or string expected, got nil
+--//Script LocalScript, Line 48
+--//Stack End"
+
+--//segunda versão a whitelist estava estatica agora adapta dependendo do jogo
+
+--// versão atual, nenhum problema ainda
+
+
+--// HITBOX GUI - MOBILE LOCAL SCRIPT (WHITELIST POR TIMES)
+
+local Players = game:GetService("Players")
+local Teams = game:GetService("Teams")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+--// ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "HitboxGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+--// Main Frame
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 320, 0, 420)
+main.Position = UDim2.new(0.5, -160, 0.5, -210)
+main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+main.BackgroundTransparency = 0.1
+main.BorderSizePixel = 0
+main.Parent = gui
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,16)
+
+--// Top Bar
+local topBar = Instance.new("Frame")
+topBar.Size = UDim2.new(1, 0, 0, 45)
+topBar.BackgroundColor3 = Color3.fromRGB(30,30,30)
+topBar.BorderSizePixel = 0
+topBar.Parent = main
+Instance.new("UICorner", topBar).CornerRadius = UDim.new(0,16)
+
+--// Title
+local title = Instance.new("TextLabel")
+title.Text = "HITBOX"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.BackgroundTransparency = 1
+title.Size = UDim2.new(1, -80, 1, 0)
+title.Position = UDim2.new(0, 15, 0, 0)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextYAlignment = Enum.TextYAlignment.Center
+title.Parent = topBar
+
+--// Minimize Button
+local minimize = Instance.new("TextButton")
+minimize.Text = "-"
+minimize.Font = Enum.Font.GothamBold
+minimize.TextSize = 26
+minimize.Size = UDim2.new(0, 30, 0, 30)
+minimize.Position = UDim2.new(1, -70, 0, 7)
+minimize.BackgroundColor3 = Color3.fromRGB(45,45,45)
+minimize.TextColor3 = Color3.fromRGB(255,255,255)
+minimize.Parent = topBar
+Instance.new("UICorner", minimize).CornerRadius = UDim.new(1,0)
+
+--// Close Button
+local close = Instance.new("TextButton")
+close.Text = "X"
+close.Font = Enum.Font.GothamBold
+close.TextSize = 18
+close.Size = UDim2.new(0, 30, 0, 30)
+close.Position = UDim2.new(1, -35, 0, 7)
+close.BackgroundColor3 = Color3.fromRGB(80,35,35)
+close.TextColor3 = Color3.fromRGB(255,255,255)
+close.Parent = topBar
+Instance.new("UICorner", close).CornerRadius = UDim.new(1,0)
+
+--// Content
+local content = Instance.new("Frame")
+content.Position = UDim2.new(0, 0, 0, 55)
+content.Size = UDim2.new(1, 0, 1, -55)
+content.BackgroundTransparency = 1
+content.Parent = main
+
+--// Toggle
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.new(0.9, 0, 0, 50)
+toggle.Position = UDim2.new(0.05, 0, 0, 0)
+toggle.Text = "Hitbox: OFF"
+toggle.Font = Enum.Font.GothamBold
+toggle.TextSize = 18
+toggle.TextColor3 = Color3.new(1,1,1)
+toggle.BackgroundColor3 = Color3.fromRGB(60,60,60)
+toggle.Parent = content
+Instance.new("UICorner", toggle).CornerRadius = UDim.new(0,12)
+
+local hitboxEnabled = false
+toggle.MouseButton1Click:Connect(function()
+	hitboxEnabled = not hitboxEnabled
+	toggle.Text = hitboxEnabled and "Hitbox: ON" or "Hitbox: OFF"
+	toggle.BackgroundColor3 = hitboxEnabled and Color3.fromRGB(40,170,60) or Color3.fromRGB(60,60,60)
+end)
+
+--// Head Size
+local sizeLabel = Instance.new("TextLabel")
+sizeLabel.Text = "Tamanho da Head"
+sizeLabel.Font = Enum.Font.Gotham
+sizeLabel.TextSize = 14
+sizeLabel.TextColor3 = Color3.fromRGB(200,200,200)
+sizeLabel.BackgroundTransparency = 1
+sizeLabel.Position = UDim2.new(0.05, 0, 0, 65)
+sizeLabel.Size = UDim2.new(0.9, 0, 0, 20)
+sizeLabel.TextXAlignment = Enum.TextXAlignment.Left
+sizeLabel.Parent = content
+
+local sizeBox = Instance.new("TextBox")
+sizeBox.PlaceholderText = "Ex: 5"
+sizeBox.Text = ""
+sizeBox.Font = Enum.Font.Gotham
+sizeBox.TextSize = 16
+sizeBox.TextColor3 = Color3.new(1,1,1)
+sizeBox.BackgroundColor3 = Color3.fromRGB(45,45,45)
+sizeBox.Position = UDim2.new(0.05, 0, 0, 90)
+sizeBox.Size = UDim2.new(0.9, 0, 0, 40)
+sizeBox.ClearTextOnFocus = false
+sizeBox.Parent = content
+Instance.new("UICorner", sizeBox).CornerRadius = UDim.new(0,10)
+
+--// Whitelist Title
+local wlLabel = Instance.new("TextLabel")
+wlLabel.Text = "Whitelist (Times)"
+wlLabel.Font = Enum.Font.GothamBold
+wlLabel.TextSize = 16
+wlLabel.TextColor3 = Color3.fromRGB(255,255,255)
+wlLabel.BackgroundTransparency = 1
+wlLabel.Position = UDim2.new(0.05, 0, 0, 145)
+wlLabel.Size = UDim2.new(0.9, 0, 0, 25)
+wlLabel.TextXAlignment = Enum.TextXAlignment.Left
+wlLabel.Parent = content
+
+--// Whitelist dinâmica por times
+local whitelist = {}
+local y = 175
+
+for _,team in ipairs(Teams:GetChildren()) do
+	if team:IsA("Team") then
+		whitelist[team.Name] = false
+
+		local btn = Instance.new("TextButton")
+		btn.Text = "☐  "..team.Name
+		btn.Font = Enum.Font.Gotham
+		btn.TextSize = 16
+		btn.TextXAlignment = Enum.TextXAlignment.Left
+		btn.TextColor3 = Color3.new(1,1,1)
+		btn.BackgroundColor3 = team.TeamColor.Color
+		btn.BackgroundTransparency = 0.6
+		btn.Position = UDim2.new(0.05, 0, 0, y)
+		btn.Size = UDim2.new(0.9, 0, 0, 40)
+		btn.Parent = content
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0,10)
+
+		btn.MouseButton1Click:Connect(function()
+			whitelist[team.Name] = not whitelist[team.Name]
+			btn.Text = (whitelist[team.Name] and "☑  " or "☐  ")..team.Name
+		end)
+
+		y += 45
+	end
+end
+
+--// Minimize
+local minimized = false
+minimize.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	content.Visible = not minimized
+	main.Size = minimized and UDim2.new(0,320,0,55) or UDim2.new(0,320,0,420)
+end)
+
+--// Close
+close.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+--// 🔧 USO NA HITBOX REAL (exemplo):
+-- if whitelist[targetPlayer.Team.Name] then return end
+
+
+--// =========================
+--// HITBOX REAL (CLIENT-SIDE)
+--// - Totalmente local (cria partes/objetos no cliente para aumentar a "head hitbox" localmente)
+--// - Tamanho ajustável pela GUI (sizeBox)
+--// - Respeita whitelist por times (GUI)
+--// - Projetado para ser mobile-friendly (não depende de mouse), eficiente e universal
+--// NOTA IMPORTANTE: Nem todos os jogos usam detecção de tiro apenas no cliente. Aumentar a hitbox localmente melhora acertos somente em jogos que fazem verificação/impactos no cliente (muitos jogos que fazem raycast local podem ser afetados). Não há garantia de alteração no lado do servidor.
+--// =========================
+
+local hitboxes = {} -- mapa Player -> { part = Part, mesh = SpecialMesh, target = Player }
+local MAX_HITBOXES = 64 -- segurança
+
+-- converte valor de tamanho do textBox para número válido
+local function getRequestedSize()
+	local t = sizeBox.Text
+	if t == "" then t = sizeBox.PlaceholderText end
+	local n = tonumber(t)
+	if not n then return 5 end
+	-- limitar tamanho razoável
+	return math.clamp(n, 0.5, 100)
+end
+
+-- cria a parte local que seguirá a cabeça do jogador
+local function createHitboxFor(targetPlayer)
+	if not targetPlayer or hitboxes[targetPlayer] then return end
+	-- contar número de entradas em hitboxes (pois é um mapa)
+	local count = 0
+	for _ in pairs(hitboxes) do count = count + 1 end
+	if count >= MAX_HITBOXES then return end
+
+	local char = targetPlayer.Character
+	if not char then return end
+	local head = char:FindFirstChild("Head") or char:FindFirstChild("head")
+	if not head or not head:IsA("BasePart") then return end
+
+	local part = Instance.new("Part")
+	part.Name = "HB_"..targetPlayer.Name
+	-- marcamos um tamanho fixo e usamos SpecialMesh.Scale para controlar visual
+	part.Size = Vector3.new(1,1,1)
+	part.Anchored = true
+	part.CanCollide = false
+	part.CastShadow = false
+	part.Parent = workspace
+
+	-- cor: tenta usar a cor do time, senão usa vermelho por padrão
+	local color = Color3.fromRGB(255,40,40)
+	if targetPlayer.Team and targetPlayer.Team:IsA("Team") then
+		local ok, c = pcall(function() return targetPlayer.Team.TeamColor.Color end)
+		if ok and c then color = c end
+	end
+	part.Color = color
+	part.Material = Enum.Material.Neon
+	-- semi-transparente (meio transparente)
+	part.Transparency = 0.5
+	-- opcional: refletância sutil
+	part.Reflectance = 0
+
+	-- usar uma malha esférica para combinar com a cabeça (visual)
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Sphere
+	mesh.Scale = Vector3.new(5,5,5) -- escala inicial; será atualizada no RenderStepped
+	mesh.Parent = part
+
+	hitboxes[targetPlayer] = {
+		part = part,
+		mesh = mesh,
+		target = targetPlayer,
+	}
+
+	return hitboxes[targetPlayer]
+end
+
+local function removeHitboxFor(targetPlayer)
+	local data = hitboxes[targetPlayer]
+	if data and data.part then
+		data.part:Destroy()
+	end
+	hitboxes[targetPlayer] = nil
+end
+
+-- limpa todos (quando fechar GUI por exemplo)
+local function clearAllHitboxes()
+	for p,_ in pairs(hitboxes) do
+		removeHitboxFor(p)
+	end
+end
+
+-- util: decidir se devemos aplicar hitbox a esse player (não aplicar no local player, nem na whitelist)
+local function shouldApplyTo(targetPlayer)
+	if not targetPlayer or targetPlayer == player then return false end
+	if not targetPlayer.Character or not targetPlayer.Character:FindFirstChild("Head") then return false end
+	local t = targetPlayer.Team
+	if t and whitelist[t.Name] then
+		return false
+	end
+	return true
+end
+
+-- atualiza criação/remoção com base no estado atual de jogadores
+local function refreshHitboxes()
+	for _,plr in ipairs(Players:GetPlayers()) do
+		if shouldApplyTo(plr) and hitboxEnabled then
+			if not hitboxes[plr] then
+				createHitboxFor(plr)
+			end
+		else
+			if hitboxes[plr] then
+				removeHitboxFor(plr)
+			end
+		end
+	end
+end
+
+-- reagir a mudanças no jogo (players)
+Players.PlayerAdded:Connect(function(p)
+	-- esperar character
+	p.CharacterAdded:Connect(function()
+		-- pequeno atraso para garantir partes carregadas
+		task.wait(0.1)
+		if hitboxEnabled and shouldApplyTo(p) then
+			createHitboxFor(p)
+		end
+	end)
+end)
+
+Players.PlayerRemoving:Connect(function(p)
+	if hitboxes[p] then
+		removeHitboxFor(p)
+	end
+end)
+
+-- reagir a mudanças de team (se jogador mudar de time e estiver na whitelist)
+Players.PlayerAdded:Connect(function(p)
+	p:GetPropertyChangedSignal("Team"):Connect(function()
+		-- aplicar ou remover dependendo da whitelist
+		if hitboxes[p] and not shouldApplyTo(p) then
+			removeHitboxFor(p)
+		elseif not hitboxes[p] and shouldApplyTo(p) and hitboxEnabled then
+			createHitboxFor(p)
+		end
+	end)
+end)
+
+-- reagir mudanças na lista de times (se o mapa adicionar/remover times)
+Teams.ChildAdded:Connect(function()
+	-- reconstruir UI não implementado aqui; apenas garantir whitelist table para novos times
+	for _,team in ipairs(Teams:GetChildren()) do
+		if not whitelist[team.Name] then
+			whitelist[team.Name] = false
+		end
+	end
+end)
+
+-- detectar quando o toggle é ligado/desligado via GUI
+toggle:GetPropertyChangedSignal("Text"):Connect(function()
+	-- quando desligado, remover hitboxes
+	if not hitboxEnabled then
+		clearAllHitboxes()
+	end
+end)
+
+-- Atualização por frame (render) - movimenta hitboxes para a posição da cabeça
+RunService.RenderStepped:Connect(function()
+	-- se não estiver ativo, apenas limpamos e pulamos
+	if not hitboxEnabled then return end
+
+	local requestedSize = getRequestedSize()
+	local sizeVec = Vector3.new(requestedSize, requestedSize, requestedSize)
+
+	-- iterar jogadores e garantir hitboxes existam somente quando necessário
+	for _,plr in ipairs(Players:GetPlayers()) do
+		if shouldApplyTo(plr) then
+			-- criar se necessário
+			if not hitboxes[plr] then
+				createHitboxFor(plr)
+			end
+
+			local data = hitboxes[plr]
+			if data and data.part and plr.Character and plr.Character.Parent then
+				local head = plr.Character:FindFirstChild("Head") or plr.Character:FindFirstChild("head")
+				if head and head:IsA("BasePart") then
+					-- definir tamanho e posição alinhada com a cabeça
+					-- usamos mesh.Scale para controlar visual (mais consistente para forma esférica)
+					if data.mesh then
+						data.mesh.Scale = sizeVec
+					else
+						data.part.Size = sizeVec
+					end
+					-- centralizar na cabeça
+					-- ajusta levemente para alinhar melhor dependendo do modelo (se necessário ajuste Y)
+					data.part.CFrame = head.CFrame
+				else
+					-- sem head -> remover
+					removeHitboxFor(plr)
+				end
+			end
+		else
+			-- não deve aplicar -> remover se existir
+			if hitboxes[plr] then
+				removeHitboxFor(plr)
+			end
+		end
+	end
+end)
+
+-- Segurança: ao destruir GUI, limpar tudo
+gui.AncestryChanged:Connect(function(_, parent)
+	if not parent then
+		clearAllHitboxes()
+	end
+end)
+
+-- Função útil: atualizar whitelist quando botões forem clicados (já faziam isso na construção inicial)
+-- Se quiser reconstruir a UI de times dinamicamente, pode-se adicionar código para criar/remover botões quando Teams mudarem.
+
+--// FIM DO SCRIPT
